@@ -1,0 +1,217 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<meta name="theme-color" content="#673ab7">
+<title>A Quick Survey</title>
+<style>
+*{box-sizing:border-box}
+body{
+  margin:0;background:#f0ebf8;
+  font-family:Arial,sans-serif;color:#202124;
+  padding:20px 12px;
+}
+main{max-width:480px;margin:auto}
+.card{
+  background:white;border-radius:12px;
+  padding:22px;margin-bottom:15px;
+  box-shadow:0 1px 3px #0001;
+}
+.banner{height:10px;background:#673ab7;border-radius:12px 12px 0 0}
+h1{font-size:25px;margin:8px 0}
+.sub{color:#666;font-size:14px;line-height:1.5}
+.progress{
+  height:7px;background:#eee;border-radius:10px;
+  overflow:hidden;margin:16px 0;
+}
+.fill{height:100%;background:#673ab7;width:0%;transition:width .3s}
+.question{font-size:19px;font-weight:600;line-height:1.5}
+.required{color:#d93025}
+.answers{display:flex;gap:14px;margin-top:30px}
+.choice{
+  width:100%;min-height:50px;
+  border:1px solid #dadce0;border-radius:25px;
+  background:white;font-size:16px;
+}
+.yes{background:#673ab7;color:white;border:0}
+.no-area{flex:1}
+.yes-area{flex:1}
+#questionScreen{min-height:260px}
+#success{display:none;text-align:center}
+#final{display:none}
+.small{color:#777;font-size:12px;text-align:center}
+button{cursor:pointer;touch-action:manipulation}
+</style>
+</head>
+<body>
+<main>
+
+<section class="card" style="padding:0;overflow:hidden">
+<div class="banner"></div>
+<div style="padding:22px">
+<h1>A Quick Survey</h1>
+<p class="sub">
+All Questions must be answered.<br>
+Eight questions. Absolutely serious business.
+</p>
+</div>
+</section>
+
+<section class="card" id="questionScreen">
+<div class="sub" id="counter">QUESTION 1 OF 8</div>
+<div class="progress"><div class="fill" id="fill"></div></div>
+<div class="question" id="question"></div>
+<div class="answers">
+<div class="yes-area">
+<button class="choice yes" id="yes">YES</button>
+</div>
+<div class="no-area">
+<button class="choice" id="no">NO</button>
+</div>
+</div>
+<p class="small" id="hint"></p>
+</section>
+
+<section class="card" id="final">
+<h1>You've made it! 😂</h1>
+<p class="sub">One last click to complete this very important survey.</p>
+<button class="choice yes" id="submit">SUBMIT</button>
+<p class="small" id="status"></p>
+</section>
+
+<section class="card" id="success">
+<h1>Response submitted! 💙</h1>
+<p>Thank you for tolerating this nonsense, Krishnakhee! 😂</p>
+<p>Hopefully, I managed to steal one smile.</p>
+</section>
+
+</main>
+
+<script>
+const questions=[
+"Did you miss me even a tiny little bit?",
+"Do you feel like talking to me sometimes?",
+"Have you ever smiled seeing my name pop up on your phone?",
+"Should I get a second chance to prove myself?",
+"Should I continue sending you random reels?",
+"Do you think I'm still a little entertaining?",
+"Do I deserve at least one smile for making this stupid form?",
+"Can you send me a snap if you're smiling?"
+];
+
+const honestQuestions=[3,4];
+const answers={};
+let current=0;
+
+const question=document.getElementById("question");
+const yes=document.getElementById("yes");
+const no=document.getElementById("no");
+const noArea=document.querySelector(".no-area");
+
+function render(){
+  question.textContent=questions[current];
+  document.getElementById("counter").textContent=
+    `QUESTION ${current+1} OF ${questions.length}`;
+  document.getElementById("fill").style.width=
+    `${(current+1)/questions.length*100}%`;
+
+  no.style.position="static";
+  no.style.width="100%";
+  no.style.zIndex="auto";
+  noArea.style.display="block";
+
+  document.getElementById("hint").textContent=
+    honestQuestions.includes(current)
+    ?"Choose whichever answer feels right."
+    :"Choose wisely... 😂";
+}
+
+function next(answer){
+  answers[current]=answer;
+  current++;
+
+  if(current<questions.length){
+    render();
+  }else{
+    document.getElementById("questionScreen").style.display="none";
+    document.getElementById("final").style.display="block";
+  }
+}
+
+yes.addEventListener("click",()=>next("YES"));
+
+function escapeNo(event){
+  if(honestQuestions.includes(current))return;
+
+  event.preventDefault();
+
+  const width=no.offsetWidth;
+  const height=no.offsetHeight;
+
+  no.style.position="fixed";
+  no.style.width="110px";
+  no.style.zIndex="9999";
+
+  const maxX=Math.max(12,window.innerWidth-width-12);
+  const maxY=Math.max(12,window.innerHeight-height-12);
+
+  no.style.left=(12+Math.random()*(maxX-12))+"px";
+  no.style.top=(12+Math.random()*(maxY-12))+"px";
+}
+
+no.addEventListener("pointerdown",event=>{
+  if(!honestQuestions.includes(current))escapeNo(event);
+});
+
+no.addEventListener("pointerenter",event=>{
+  if(event.pointerType==="mouse"&&!honestQuestions.includes(current)){
+    escapeNo(event);
+  }
+});
+
+no.addEventListener("click",event=>{
+  if(honestQuestions.includes(current)){
+    next("NO");
+  }else{
+    event.preventDefault();
+  }
+});
+
+document.getElementById("submit").addEventListener("click",async()=>{
+  const status=document.getElementById("status");
+  const endpoint="https://script.google.com/macros/s/AKfycbyPTvelVp1OmeAxawKr2bAKNfzpmuDmofC4BcvAokuElN-CKeV2VfSGjI5oUkc1CFaejg/exec";
+
+  if(!endpoint.startsWith("https://")){
+    status.textContent="Response storage is not connected yet.";
+    return;
+  }
+
+  const response={
+    submittedAt:new Date().toISOString(),
+    answers:questions.map((q,i)=>({
+      question:q,
+      answer:answers[i]
+    }))
+  };
+
+  try{
+    await fetch(endpoint,{
+      method:"POST",
+      mode:"no-cors",
+      headers:{"Content-Type":"text/plain"},
+      body:JSON.stringify(response)
+    });
+
+    document.getElementById("final").style.display="none";
+    document.getElementById("success").style.display="block";
+  }catch(error){
+    status.textContent="Submission failed. Please try again.";
+  }
+});
+
+render();
+</script>
+</body>
+</html>
